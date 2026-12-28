@@ -1,8 +1,7 @@
-
 import json
 from datetime import datetime, timezone
 
-from sqlite3_wrapper import Wrapper as DatabaseWrapper
+from storage.sqlite3_wrapper import Wrapper as DatabaseWrapper
 
 
 class Repository:

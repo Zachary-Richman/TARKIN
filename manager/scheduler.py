@@ -62,12 +62,14 @@ class Scheduler:
                 self._collect_completed()
 
                 if self.stop_event.is_set():
-                    if not self.active_jobs:
-                        self.state = SchedulerState.STOPPED
-                        break
+                    self._dispatch_jobs()
 
-                    self._wait_for_completion()
-                    continue
+                    if self.active_jobs:
+                        self._wait_for_completion()
+                        continue
+
+                    self.state = SchedulerState.STOPPED
+                    break
 
                 self._dispatch_jobs()
 
@@ -130,7 +132,7 @@ class Scheduler:
                 self.repository.mark_running(job_id)
 
                 future = self.thread_pool.submit(
-                    self.executor.execute,
+                    self.executor.submit,
                     payload
                 )
 

@@ -1,6 +1,8 @@
 from config.config import *
-from job_builder import build_job
+from config.custom_types import Star, IntegratorConfig, JobCondition
+from jobs.job_builder import build_job
 from generation.generator import GenerateSystem
+
 
 def generate_system_batches(first_sys_id: int, total_systems: int, star: Star, integrator: IntegratorConfig):
     """
@@ -16,7 +18,7 @@ def generate_system_batches(first_sys_id: int, total_systems: int, star: Star, i
 
     last_sys_id = first_sys_id + total_systems
 
-    for id in range(first_sys_id, last_sys_id, 2):
+    for id in range(first_sys_id, last_sys_id):
         system = GenerateSystem(id).run()
 
         control_job_id = (id - 1) * 2 + 1  # jump by two

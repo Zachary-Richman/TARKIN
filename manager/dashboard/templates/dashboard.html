@@ -1,17 +1,42 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARKIN Dashboard</title>
 </head>
+
 <body>
-    <div>
-        <p>Completed jobs: {{ completed_jobs }}</p>
-        <p>Total jobs: {{ total_jobs }}</p>
-    </div>
+    <h1>TARKIN</h1>
 
-    <form method="POST">
+    <section>
+        <h2>Simulation Status</h2>
 
-    </form>
+        <p>State: {{ state }}</p>
+        <p>Active jobs: {{ active_jobs }}</p>
+        <p>Pending jobs: {{ pending_jobs }}</p>
+    </section>
+
+    <section>
+        <h2>Controls</h2>
+
+        <form action="{{ url_for('start') }}" method="POST">
+            <button type="submit" {% if state != "IDLE" %}disabled{% endif %}>
+                Start
+            </button>
+        </form>
+
+        <form action="{{ url_for('stop') }}" method="POST">
+            <button type="submit" {% if state != "RUNNING" %}disabled{% endif %}>
+                Stop
+            </button>
+        </form>
+    </section>
+
+    <section>
+        <form action="{{ url_for('dashboard') }}" method="GET">
+            <button type="submit">Refresh</button>
+        </form>
+    </section>
 </body>
 </html>

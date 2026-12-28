@@ -1,19 +1,19 @@
 import subprocess
 from pathlib import Path
 
-from manager.jobs.job_builder import Job
+from jobs.job_builder import Job
 
 class Executor:
     def __init__(self, executable_path: str):
         self.executable = Path(executable_path)
 
-    def submit(self, job: Job):
+    def submit(self, payload):
         if not self.executable.exists():
             raise FileNotFoundError(self.executable)
 
         process = subprocess.run(
             [str(self.executable)],  # ensures its a string for the path
-            input = job.payload,
+            input = payload,
              capture_output = True,
             text = True,
             check = False,

@@ -1,6 +1,6 @@
 import json
 from dataclasses import asdict
-from manager.config.config import (
+from config.custom_types import (
     JobCondition, Star, IntegratorConfig, OrbitalBody,
     Job, JobMetadata, JobConfiguration
 )

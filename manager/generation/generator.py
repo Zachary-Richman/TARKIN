@@ -1,8 +1,7 @@
 # rebound.sim.cite() ???
 import hashlib
-from manager.config import config
+import config.config as config
 import numpy as np
-from config.config import generate_seed
 
 def solve_for_semi_major_axis(a_i, m_i, m_j, spacing, m_star) -> float:
     """
@@ -63,7 +62,7 @@ class GenerateSystem:
         }
 
     def derive_seed(self):
-        key = generate_seed(self.system_id) # unique id beyond just the number
+        key = config.seed_generator(self.system_id) # unique id beyond just the number
         digest = hashlib.sha256(key.encode("utf-8")).digest()
         return int.from_bytes(digest, byteorder="big")  # big endian
 
