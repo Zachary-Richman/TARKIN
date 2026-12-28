@@ -1,5 +1,7 @@
 version = "0.0.1"  # for later flagging of iterations
 
+import _types
+
 # houses all the constants
 m_jup = 1.899e+27 # kg
 m_sun = 1.9891e+30  # kg

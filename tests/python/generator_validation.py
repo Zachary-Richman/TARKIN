@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from manager.generator import GenerateSystem
+from manager.generation.generator import GenerateSystem
 
 
 def test_all_multiplicities_generate():

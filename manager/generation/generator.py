@@ -1,6 +1,6 @@
 # rebound.sim.cite() ???
 import hashlib
-import config
+from manager.config import config
 import numpy as np
 
 def solve_for_semi_major_axis(a_i, m_i, m_j, spacing, m_star) -> float:
@@ -35,7 +35,7 @@ class GenerateSystem:
         self.rng = np.random.default_rng(self.seed)
 
         self.n_planets = (
-            (system_id - 1) // config.sys_per_n_value
+                                 (system_id - 1) // config.sys_per_n_value
         ) + config.min_planets
 
         self.planets = [

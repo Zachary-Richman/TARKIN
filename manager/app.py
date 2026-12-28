@@ -1,9 +1,7 @@
-from generator import GenerateSystem
-from json_out import build_job
-from _types import JobCondition, Star, IntegratorConfig, OrbitalBody
-import json
+from manager.generation.generator import GenerateSystem
+from manager.jobs.job_builder import build_job
+from manager.config.config import JobCondition, Star, IntegratorConfig
 import subprocess
-
 
 star = Star(
     mass=1.989e30,
@@ -28,8 +26,6 @@ job = build_job(
     planets=sys.planets,
     perturber=sys.perturber
 )
-
-print(job)
 
 worker = subprocess.Popen(
     [r"./cmake-build-debug/orbit_test.exe"],
