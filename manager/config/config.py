@@ -30,4 +30,5 @@ inclination_max: float = 0.05
 m_perturber: int = m_jup * 6.0 # kg
 a_additional_perturber: int = au * 3  # m?
 
-
+def seed_generator(run_id):
+    return f"TARKIN_v{version}_{run_id}"

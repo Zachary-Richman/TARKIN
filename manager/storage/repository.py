@@ -7,15 +7,19 @@ from sqlite3_wrapper import Wrapper as DatabaseWrapper
 
 class Repository:
 
-    def __init__(self, database_path: str = "./simulations.db"):
-
+    def __init__(
+        self,
+        run_seed: str,
+        database_path: str = "./simulations.db"
+    ):
         self.database_path = database_path
         self.table_name = "simulations"
+        self.run_seed = run_seed
 
         self.db_cols = {
             "Job_id": "INTEGER PRIMARY KEY",
             "System_id": "INTEGER NOT NULL",
-            "Seed": "INTEGER NOT NULL",
+            "Seed": "TEXT NOT NULL",
             "N_planets": "INTEGER NOT NULL",
             "Condition": "TEXT NOT NULL",
             "Job_JSON": "TEXT NOT NULL",
@@ -40,33 +44,33 @@ class Repository:
 
     @staticmethod
     def _timestamp() -> str:
-        return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+        return datetime.now(timezone.utc).isoformat(
+            timespec="milliseconds"
+        )
 
-    def write_initial_commits(self, jobs: list[dict]) -> None:
+    def write_initial_commits(self, jobs: list[str]) -> None:
         """
-        Persist newly generated jobs.
-
-        Each dictionary must contain:
-            Job_id
-            System_id
-            Seed
-            N_planets
-            Condition
-            Job_JSON
+        Persist a batch of generated JSON job payloads.
         """
 
         timestamp = self._timestamp()
         rows = []
 
-        for job in jobs:
+        for payload in jobs:
+            job = json.loads(payload)
+            metadata = job["metadata"]
 
             rows.append({
-                "Job_id": job["Job_id"],
-                "System_id": job["System_id"],
-                "Seed": job["Seed"],
-                "N_planets": job["N_planets"],
-                "Condition": job["Condition"],
-                "Job_JSON": job["Job_JSON"],
+                "Job_id": metadata["job_id"],
+                "System_id": metadata["system_id"],
+                "Seed": self.run_seed,
+                "N_planets": job["planet_count"],
+                "Condition": (
+                    "control"
+                    if metadata["condition"] == 0
+                    else "perturbed"
+                ),
+                "Job_JSON": payload,
                 "Result": None,
                 "Was_stable": None,
                 "Instability_location": None,
@@ -79,7 +83,6 @@ class Repository:
         self.db.write_row_batch(self.table_name, rows)
 
     def mark_running(self, job_id: int) -> None:
-
         self.db.execute(
             """
             UPDATE simulations
@@ -97,8 +100,7 @@ class Repository:
         instability_location: int | None = None,
     ) -> None:
         """
-        Save the result and mark the job completed
-        in a single database transaction.
+        Save the result and mark the job completed.
         """
 
         self.db.execute(
@@ -122,7 +124,6 @@ class Repository:
         )
 
     def mark_failed(self, job_id: int, error: str) -> None:
-
         self.db.execute(
             """
             UPDATE simulations
@@ -141,7 +142,6 @@ class Repository:
         )
 
     def get_pending_jobs(self) -> list:
-
         return self.db.fetch_all(
             """
             SELECT *
@@ -152,7 +152,6 @@ class Repository:
         )
 
     def get_job(self, job_id: int):
-
         rows = self.db.fetch_all(
             """
             SELECT *

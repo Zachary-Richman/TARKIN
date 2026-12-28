@@ -8,7 +8,7 @@ from manager.config.config import (
 
 def build_job(
     job_id: int,
-    system_id: int,
+    system_id: str,
     condition: JobCondition,
     star: Star,
     integrator: IntegratorConfig,
@@ -25,6 +25,17 @@ def build_job(
     def to_orbital_body(body):
         if isinstance(body, OrbitalBody):
             return body
+
+        if isinstance(body, dict) and not body:
+            return OrbitalBody(
+                mass=0.0,
+                a=0.0,
+                e=0.0,
+                inc=0.0,
+                Omega=0.0,
+                omega=0.0,
+                M=0.0
+            )
 
         return OrbitalBody(
             mass=float(body["mass"]),

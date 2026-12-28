@@ -1,5 +1,6 @@
-from config.config import JobCondition, Star, IntegratorConfig
-
+from config.config import *
+from job_builder import build_job
+from generation.generator import GenerateSystem
 
 def generate_system_batches(first_sys_id: int, total_systems: int, star: Star, integrator: IntegratorConfig):
     """
@@ -15,10 +16,10 @@ def generate_system_batches(first_sys_id: int, total_systems: int, star: Star, i
 
     last_sys_id = first_sys_id + total_systems
 
-    for id in range(first_sys_id, last_sys_id):
+    for id in range(first_sys_id, last_sys_id, 2):
         system = GenerateSystem(id).run()
 
-        control_job_id = (system_id - 1) * 2 + 1  # jump by two
+        control_job_id = (id - 1) * 2 + 1  # jump by two
         perturb_job_id = control_job_id + 1
 
         control_payload = build_job(
@@ -27,33 +28,23 @@ def generate_system_batches(first_sys_id: int, total_systems: int, star: Star, i
             condition=JobCondition.CONDITION_CONTROL.value,
             star=star,
             integrator=integrator,
-            planets=system.planets,
-            perturber=system.perturber,
+            planets=system["planets"],
+            perturber={},
         )
 
         perturber_payload = build_job(
-            job_id=control_job_id,
+            job_id=perturb_job_id,
             system_id=id,
             condition=JobCondition.CONDITION_PERTURBED.value,
             star=star,
             integrator=integrator,
-            planets=system.planets,
-            perturber={},
+            planets=system["planets"],
+            perturber=system["perturber"],
         )
 
         yield [
-            SimulationJob(
-                job_id=control_job_id,
-                system_id=system_id,
-                condition=JobCondition.CONDITION_CONTROL,
-                payload=control_payload,
-            ),
-            SimulationJob(
-                job_id=perturb_job_id,
-                system_id=system_id,
-                condition=JobCondition.CONDITION_PERTURBED,
-                payload=perturber_payload,
-            ),
+            control_payload,
+            perturber_payload
         ]
 
 """
