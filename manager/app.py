@@ -62,7 +62,7 @@ def main():  # here we go
         worker_limit=6,
         executable_path="D:/Projects/nbody research/tarkin/cmake-build-debug/orbit_test.exe",
         database_path="./simulation.db",
-        timestep=100.0  # temp
+        timestep=1.0  # temp
     )
 
     server = create_server(app)

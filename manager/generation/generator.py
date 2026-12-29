@@ -85,8 +85,8 @@ class GenerateSystem:
 
             spacing = float(
                 self.rng.uniform(
+                    4,
                     8,
-                    20,
                 )
             )
 

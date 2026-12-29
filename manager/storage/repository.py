@@ -95,12 +95,12 @@ class Repository:
         self,
         job_id: int,
         result: str,
-        was_stable: int | None = None,
-        instability_location: int | None = None,
     ) -> None:
         """
         Save the result and mark the job completed.
         """
+
+        result_to_json = json.loads(result)
 
         self.db.execute(
             """
@@ -115,8 +115,8 @@ class Repository:
             """,
             (
                 result,
-                was_stable,
-                instability_location,
+                result_to_json["was_stable"],
+                result_to_json["instability_location"],
                 self._timestamp(),
                 job_id,
             ),

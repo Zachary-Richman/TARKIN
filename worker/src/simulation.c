@@ -6,6 +6,7 @@
 void simulation_debug(struct reb_simulation *sim) {
 	reb_simulation_synchronize(sim);
 
+    /*
 	printf("===== REBOUND SIMULATION =====\n");
 	printf("Particles: %p\n", sim->N);
 	printf("Time:      %.12e\n", sim->t);
@@ -13,19 +14,20 @@ void simulation_debug(struct reb_simulation *sim) {
 	printf("Timestep:  %.12e\n", sim->dt);
 
 	printf("\n===== PARTICLES =====\n");
+    */
 
 	for (uint32_t i = 0; i < sim->N; i++) {
 		struct reb_particle p = sim->particles[i];
 
-		printf("\nParticle %u\n", i);
+		/*printf("\nParticle %u\n", i);
 		printf("Mass: %.12e\n", p.m);
 		printf("Position: (%.12e, %.12e, %.12e)\n",
 			   p.x, p.y, p.z);
 		printf("Velocity: (%.12e, %.12e, %.12e)\n",
-			   p.vx, p.vy, p.vz);
+			   p.vx, p.vy, p.vz); */
 	}
 
-	printf("==============================\n");
+
 }
 
 void stability_debug(const StabilityDetection *detection) {
@@ -53,6 +55,7 @@ void stability_debug(const StabilityDetection *detection) {
 		break;
 	}
 
+ /*
 	fprintf(stderr, "\n===== STABILITY DETECTION =====\n");
 	fprintf(stderr, "Type:      %s\n", type_name);
 	fprintf(stderr, "Time:      %.12e seconds\n", detection->time);
@@ -60,6 +63,7 @@ void stability_debug(const StabilityDetection *detection) {
 	fprintf(stderr, "Value:     %.12e\n", detection->value);
 	fprintf(stderr, "Threshold: %.12e\n", detection->threshold);
 	fprintf(stderr, "================================\n");
+    */
 }
 
 StabilityDetection simulation(struct reb_simulation *sim, Job *job) {

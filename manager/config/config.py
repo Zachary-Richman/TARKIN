@@ -18,15 +18,15 @@ m_planet_max = 20.0 * m_earth
 innermost_a = 0.3 * au  # a_1 -> semimajor axis of the first planet from the sun
 
 
-integration_time = 10e5
+integration_time = 10e6
 integrator = "whfast"
 
 max_eccentricity: float = 0.9
 eccentricity_default: float = 0.0
 inclination_max: float = 0.05
 
-m_perturber: int = m_jup * 6.0 # kg
-a_additional_perturber: int = au * 3  # m?
+m_perturber: int = m_jup * 10.0 # kg
+a_additional_perturber: int = au * 1  # m?
 
 def seed_generator(run_id):
     return f"TARKIN_v{version}_{run_id}"

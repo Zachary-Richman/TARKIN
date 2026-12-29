@@ -52,6 +52,9 @@ class Scheduler:
         self.stop_event = Event()
         self.source_exhausted = False
 
+        # js a public var for live stat tracking
+        self.completed_systems = 0
+
     def run(self):
         self.thread_pool = ThreadPoolExecutor(
             max_workers=self.worker_limit
@@ -159,6 +162,7 @@ class Scheduler:
             completed_ids.append(job_id)
 
         for job_id in completed_ids:
+            self.completed_systems += 1
             del self.active_jobs[job_id]
 
     def _wait_for_completion(self):

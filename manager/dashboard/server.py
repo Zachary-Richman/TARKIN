@@ -13,6 +13,7 @@ def create_server(application):
             state=scheduler.state.name,
             active_jobs=len(scheduler.active_jobs),
             pending_jobs=len(scheduler.pending_jobs),
+            completed_systems=application.scheduler.completed_systems
         )
 
     @app.route("/start", methods=["POST"])

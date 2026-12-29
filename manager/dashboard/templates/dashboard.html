@@ -1,42 +1,283 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TARKIN Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px;
+            background: #101318;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            margin-bottom: 35px;
+        }
+
+        section {
+            background: #191e26;
+            border: 1px solid #2b323d;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .stat {
+            background: #222934;
+            padding: 16px;
+            border-radius: 7px;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-track {
+            height: 9px;
+            background: #303744;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #60a5fa;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .overall-progress {
+            margin-top: 20px;
+        }
+
+        .multiplicity {
+            margin-top: 22px;
+        }
+
+        .progress-label {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .start {
+            background: #2563eb;
+            color: white;
+        }
+
+        .stop {
+            background: #dc2626;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 
 <body>
+<main>
     <h1>TARKIN</h1>
+    <p class="subtitle">Simulation Dashboard</p>
 
     <section>
         <h2>Simulation Status</h2>
 
-        <p>State: {{ state }}</p>
-        <p>Active jobs: {{ active_jobs }}</p>
-        <p>Pending jobs: {{ pending_jobs }}</p>
+        <div class="status-grid">
+            <div class="stat">
+                <div class="stat-label">State</div>
+                <div class="stat-value">{{ state }}</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">Active Jobs</div>
+                <div class="stat-value">{{ active_jobs }}</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">Pending Jobs</div>
+                <div class="stat-value">{{ pending_jobs }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Simulation Progress</h2>
+
+        <div class="progress-header">
+            <strong>Overall Progress</strong>
+            <span id="overall-count">0 / 105,000</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="overall-bar"></div>
+        </div>
+
+        <div class="overall-progress">
+            <span class="progress-label" id="overall-percentage">
+                0% complete
+            </span>
+        </div>
+
+        <div id="multiplicity-progress"></div>
     </section>
 
     <section>
         <h2>Controls</h2>
 
-        <form action="{{ url_for('start') }}" method="POST">
-            <button type="submit" {% if state != "IDLE" %}disabled{% endif %}>
-                Start
-            </button>
-        </form>
+        <div class="controls">
+            <form action="{{ url_for('start') }}" method="POST">
+                <button
+                    class="start"
+                    type="submit"
+                    {% if state != "IDLE" %}disabled{% endif %}
+                >
+                    Start
+                </button>
+            </form>
 
-        <form action="{{ url_for('stop') }}" method="POST">
-            <button type="submit" {% if state != "RUNNING" %}disabled{% endif %}>
-                Stop
-            </button>
-        </form>
+            <form action="{{ url_for('stop') }}" method="POST">
+                <button
+                    class="stop"
+                    type="submit"
+                    {% if state != "RUNNING" %}disabled{% endif %}
+                >
+                    Stop
+                </button>
+            </form>
+        </div>
     </section>
+</main>
 
-    <section>
-        <form action="{{ url_for('dashboard') }}" method="GET">
-            <button type="submit">Refresh</button>
-        </form>
-    </section>
+<script>
+    const totalCompleted = {{ completed_systems | tojson }};
+
+    const TOTAL_SYSTEMS = 105000;
+    const SYSTEMS_PER_N = 15000;
+    const MIN_N = 2;
+    const MAX_N = 8;
+
+    const completed = Math.min(
+        Math.max(Number(totalCompleted) || 0, 0),
+        TOTAL_SYSTEMS
+    );
+
+    const percentage = (completed / TOTAL_SYSTEMS) * 100;
+
+    document.getElementById("overall-count").textContent =
+        `${completed.toLocaleString()} / ${TOTAL_SYSTEMS.toLocaleString()}`;
+
+    document.getElementById("overall-bar").style.width =
+        `${percentage}%`;
+
+    document.getElementById("overall-percentage").textContent =
+        `${percentage.toFixed(2)}% complete`;
+
+    const container = document.getElementById("multiplicity-progress");
+
+    for (let n = MIN_N; n <= MAX_N; n++) {
+        const systemsBeforeN = (n - MIN_N) * SYSTEMS_PER_N;
+
+        const completedForN = Math.min(
+            Math.max(completed - systemsBeforeN, 0),
+            SYSTEMS_PER_N
+        );
+
+        const nPercentage =
+            (completedForN / SYSTEMS_PER_N) * 100;
+
+        const row = document.createElement("div");
+        row.className = "multiplicity";
+
+        row.innerHTML = `
+            <div class="progress-header">
+                <strong>N = ${n}</strong>
+                <span>
+                    ${completedForN.toLocaleString()} /
+                    ${SYSTEMS_PER_N.toLocaleString()}
+                </span>
+            </div>
+
+            <div class="progress-track">
+                <div
+                    class="progress-fill"
+                    style="width: ${nPercentage}%"
+                ></div>
+            </div>
+        `;
+
+        container.appendChild(row);
+    }
+</script>
 </body>
 </html>
